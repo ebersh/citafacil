@@ -1,14 +1,8 @@
 {% extends 'citas/fragments/base.html' %}
 {% block main-content %}
     <div class="row">
-        <div class="col s12">
-            <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'citas:cita-crear' %}">
-                <i class="material-icons left">add</i>Agendar cita</a>
-        </div>
-    </div>
-    <div class="row">
-        <form method="get" class="col s12">
-            <div class="row" style="display:flex; flex-wrap:wrap; align-items:flex-end;">
+        <form method="get" class="col s12 m9">
+            <div class="row">
                 <div class="input-field col s12 m6">
                     <label class="active" for="q">Buscar por paciente</label>
                     <input id="q" type="text" name="q" value="{{ q }}">
@@ -22,9 +16,13 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="input-field col s12 m2"><button class="btn teal darken-1" type="submit">Filtrar</button></div>
+                <div class="col s12 m2"><br><button class="btn teal darken-1" type="submit">Filtrar</button></div>
             </div>
         </form>
+        <div class="col s12 m3">
+            <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'citas:cita-crear' %}">
+                <i class="material-icons left">add</i>Agendar cita</a>
+        </div>
     </div>
     {% if not citas %}
         <div class="card-panel orange lighten-3">No hay citas para mostrar.</div>

@@ -9,7 +9,7 @@ from .models import Cita, Especialidad, Profesional
 
 class BaseTest(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("usuario", password="clave12345")
+        self.user = User.objects.create_user("usuario", password="clave12345", is_staff=True)
         self.esp = Especialidad.objects.create(nombre="Medicina general", duracion_minutos=20)
         self.prof = Profesional.objects.create(nombre="Dra. Rojas", especialidad=self.esp)
         self.manana = date.today() + timedelta(days=1)
@@ -38,6 +38,23 @@ class AccesoTests(BaseTest):
         self.assertContains(malo, "Usuario o contraseña incorrecta")
         bueno = self.client.post(reverse("citas:log-in"), {"username": "usuario", "password": "clave12345"})
         self.assertRedirects(bueno, reverse("citas:inicio"))
+
+
+class RolesTests(BaseTest):
+    def test_paciente_no_entra_al_panel_web(self):
+        User.objects.create_user("paciente", password="clave12345")  # sin is_staff
+        r = self.client.post(reverse("citas:log-in"), {"username": "paciente", "password": "clave12345"})
+        self.assertContains(r, "solo para el personal del centro")
+        self.assertEqual(self.client.get(reverse("citas:inicio")).status_code, 302)
+
+    def test_paciente_con_sesion_no_ve_el_panel(self):
+        paciente = User.objects.create_user("paciente2", password="clave12345")
+        self.client.force_login(paciente)
+        r = self.client.get(reverse("citas:inicio"))
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r["Location"].startswith("/?next="))
+        # la pantalla de login se muestra sin entrar en un bucle de redirecciones
+        self.assertEqual(self.client.get(reverse("citas:log-in")).status_code, 200)
 
 
 class CitaCrudTests(BaseTest):

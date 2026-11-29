@@ -3,6 +3,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # Todas las rutas de la aplicación de citas
+    # API REST para la aplicación móvil
+    path("api/v1/", include("apps.citas.api.urls")),
+    # Plataforma web del personal
     path("", include("apps.citas.urls")),
 ]

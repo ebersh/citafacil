@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CitaFácil – Prototipo móvil</title>
+<style>
+  :root {
+    --teal: #00796b; --teal-d: #004d40; --teal-l: #e0f2f1; --ink: #1c2b2a; --mute: #5f7270;
+    --line: #dbe5e4; --bg: #f5f8f8; --warn: #b45309; --warn-l: #fef3c7; --ok-l: #d1fae5; --ok: #047857;
+    --bad-l: #fee2e2; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #e9eeee;
+         display: flex; flex-direction: column; align-items: center; padding: 24px 12px; }
+  h1 { font-size: 15px; font-weight: 600; color: var(--teal-d); margin: 0 0 4px; }
+  .hint { font-size: 12px; color: var(--mute); margin: 0 0 16px; text-align: center; max-width: 420px; }
+  .stage { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
+  figure.phone { margin: 0; display: none; }
+  figure.phone.active { display: block; }
+  figcaption { text-align: center; font-size: 12px; color: var(--mute); margin-top: 10px; }
+  figcaption b { color: var(--teal-d); }
+
+  .device { width: 300px; height: 600px; background: #fff; border-radius: 30px; border: 8px solid #1c2b2a;
+            overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .status { height: 22px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
+            font-size: 10px; color: var(--ink); background: #fff; flex: none; }
+  .appbar { background: var(--teal); color: #fff; padding: 12px 16px; font-size: 16px; font-weight: 500;
+            display: flex; align-items: center; gap: 10px; flex: none; }
+  .appbar .back { cursor: pointer; font-size: 18px; line-height: 1; }
+  .body { flex: 1; overflow: hidden; padding: 14px 14px 10px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .body.white { background: #fff; }
+  .nav { flex: none; height: 54px; background: #fff; border-top: 1px solid var(--line); display: flex; }
+  .nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+           font-size: 10px; color: var(--mute); cursor: pointer; text-decoration: none; }
+  .nav a.on { color: var(--teal); font-weight: 600; }
+  .nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .card h3 { margin: 0 0 2px; font-size: 13px; }
+  .muted { color: var(--mute); font-size: 11px; }
+  .label { font-size: 11px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 600;
+         background: var(--teal); color: #fff; text-align: center; cursor: pointer; font-family: inherit; }
+  .btn.ghost { background: #fff; color: var(--teal); border: 1px solid var(--teal); }
+  .btn.small { display: inline-block; width: auto; padding: 7px 12px; font-size: 11px; }
+  .btn.danger { background: #fff; color: var(--bad); border: 1px solid #f1b4b4; }
+  .btn:disabled { background: #b9c9c7; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row.wrap { flex-wrap: wrap; }
+  .grow { min-width: 0; }
+  .grow { flex: 1; }
+  .field { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--mute); background: #fff; }
+  .field span { display: block; font-size: 10px; color: var(--teal); font-weight: 600; margin-bottom: 2px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--teal-l); color: var(--teal-d);
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex: none; }
+  .chip { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .chip.ok { background: var(--ok-l); color: var(--ok); } .chip.warn { background: var(--warn-l); color: var(--warn); }
+  .chip.bad { background: var(--bad-l); color: var(--bad); } .chip.neutral { background: var(--teal-l); color: var(--teal-d); }
+  .pick { cursor: pointer; } .pick.sel { border: 2px solid var(--teal); background: #f2fbfa; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .slot { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 0; text-align: center; font-size: 12px; cursor: pointer; }
+  .slot.sel { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+  .slot.off { color: #aab8b6; background: #eef2f2; text-decoration: line-through; cursor: default; }
+  .days { display: flex; gap: 6px; }
+  .day { flex: 1; text-align: center; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 0; font-size: 10px; color: var(--mute); }
+  .day b { display: block; font-size: 15px; color: var(--ink); }
+  .day.sel { background: var(--teal); border-color: var(--teal); color: #e0f2f1; } .day.sel b { color: #fff; }
+  .steps { display: flex; gap: 4px; } .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps i.on { background: var(--teal); }
+  .logo { width: 64px; height: 64px; border-radius: 18px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; margin: 18px auto 6px; }
+  .logo svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .center { text-align: center; }
+  .done { width: 70px; height: 70px; border-radius: 50%; background: var(--ok-l); display: flex; align-items: center; justify-content: center; margin: 14px auto 6px; }
+  .done svg { width: 36px; height: 36px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); background: #fff; margin: -14px -14px 0; flex: none; }
+  .tabs div { flex: 1; text-align: center; padding: 10px 0; font-size: 12px; color: var(--mute); cursor: pointer; }
+  .tabs div.on { color: var(--teal); font-weight: 600; border-bottom: 2px solid var(--teal); }
+  .push { background: #fff; border-radius: 12px; padding: 9px 11px; box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 11px; border: 1px solid var(--line); }
+  .push b { display: block; font-size: 11px; color: var(--teal-d); }
+  .num { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: var(--teal-d); color: #fff; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; margin-right: 6px; }
+
+  /* Modo "todas las pantallas" (para el informe): ?todas */
+  body.all .stage { gap: 14px; flex-wrap: nowrap; justify-content: flex-start; }
+  body.all figure.phone { display: block; }
+  body.all .device { width: 256px; height: 500px; border-width: 6px; border-radius: 24px; zoom: 1; }
+  body.all .card h3 { font-size: 12px; white-space: nowrap; }
+  body.all .card .muted { font-size: 10px; }
+  body.all .avatar { width: 30px; height: 30px; font-size: 11px; }
+  body.all .chip { font-size: 9px; padding: 3px 6px; white-space: nowrap; }
+  body.all .controls, body.all .hint, body.all h1.main { display: none; }
+  body.all { padding: 14px; background: #fff; align-items: flex-start; }
+  /* Modo cuadrícula 3x2 (para el informe): ?cuadricula */
+  body.grid { padding: 14px; background: #fff; align-items: flex-start; }
+  body.grid .stage { display: grid; grid-template-columns: repeat(3, auto); gap: 20px 24px; justify-content: start; }
+  body.grid figure.phone { display: block; }
+  body.grid .controls, body.grid .hint, body.grid h1.main { display: none; }
+  .controls { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .controls button { font-family: inherit; font-size: 11px; border: 1px solid var(--teal); color: var(--teal); background: #fff; border-radius: 999px; padding: 5px 10px; cursor: pointer; }
+  .controls button.on { background: var(--teal); color: #fff; }
+</style>
+</head>
+<body>
+<h1 class="main">CitaFácil – Prototipo de la aplicación móvil</h1>
+<p class="hint">Prototipo de navegación: sin lógica real. Toca los botones, las tarjetas y la barra inferior para recorrer las pantallas.</p>
+
+<div class="stage" id="stage">
+
+<!-- 1. LOGIN -->
+<figure class="phone active" id="s1" data-title="Inicio de sesión">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="body white" style="justify-content:center">
+      <div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></div>
+      <div class="center"><div style="font-size:20px;font-weight:700;color:var(--teal-d)">CitaFácil</div>
+        <div class="muted">Agenda tu hora médica sin llamar</div></div>
+      <div class="field" style="margin-top:14px"><span>Correo electrónico</span>paciente@correo.cl</div>
+      <div class="field"><span>Contraseña</span>••••••••</div>
+      <button class="btn" data-go="s2">Ingresar</button>
+      <div class="center muted">¿No tienes cuenta? <b style="color:var(--teal)">Crear cuenta</b></div>
+    </div>
+  </div>
+  <figcaption><b>1.</b> Inicio de sesión</figcaption>
+</figure>
+
+<!-- 2. INICIO -->
+<figure class="phone" id="s2" data-title="Inicio">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="appbar">CitaFácil</div>
+    <div class="body">
+      <div class="push"><b>Recordatorio de cita</b>Mañana a las 10:00 con Dra. Ana Rojas.</div>
+      <div class="label">Tu próxima cita</div>
+      <div class="card">
+        <div class="row"><div class="avatar">AR</div>
+          <div class="grow"><h3>Dra. Ana Rojas</h3><div class="muted">Medicina general</div></div>
+          <span class="chip ok">Confirmada</span></div>
+        <div style="margin:10px 0 10px;font-size:12px"><b>Jueves 26 de nov.</b> · 10:00 h</div>
+        <div class="row"><button class="btn ghost small grow" data-go="s4">Reprogramar</button>
+          <button class="btn danger small grow">Cancelar</button></div>
+      </div>
+      <button class="btn" data-go="s3">+ Agendar nueva cita</button>
+    </div>
+    <div class="nav">
+      <a class="on" data-go="s2"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Inicio</a>
+      <a data-go="s6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Mis citas</a>
+      <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a>
+    </div>
+  </div>
+  <figcaption><b>2.</b> Inicio con próxima cita</figcaption>
+</figure>
+
+<!-- 3. ELEGIR PROFESIONAL -->
+<figure class="phone" id="s3" data-title="Agendar: profesional">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="appbar"><span class="back" data-go="s2">‹</span>Agendar cita</div>
+    <div class="body">
+      <div class="steps"><i class="on"></i><i></i><i></i></div>
+      <div class="label">Paso 1 de 3 · Especialidad y profesional</div>
+      <div class="row wrap"><span class="chip neutral">Medicina general</span><span class="chip" style="background:#fff;border:1px solid var(--line);color:var(--mute)">Pediatría</span><span class="chip" style="background:#fff;border:1px solid var(--line);color:var(--mute)">Kinesiología</span></div>
+      <div class="card pick sel" data-go="s4"><div class="row"><div class="avatar">AR</div>
+        <div class="grow"><h3>Dra. Ana Rojas</h3><div class="muted">Medicina general · 20 min</div></div><span class="chip ok">Hoy libre</span></div></div>
+      <div class="card pick" data-go="s4"><div class="row"><div class="avatar">LV</div>
+        <div class="grow"><h3>Dr. Luis Vera</h3><div class="muted">Medicina general · 20 min</div></div><span class="chip warn">Pocas horas</span></div></div>
+      <div class="muted center" style="margin-top:4px">Solo se muestran profesionales disponibles</div>
+    </div>
+  </div>
+  <figcaption><b>3.</b> Elegir especialidad y profesional</figcaption>
+</figure>
+
+<!-- 4. FECHA Y HORA -->
+<figure class="phone" id="s4" data-title="Agendar: fecha y hora">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="appbar"><span class="back" data-go="s3">‹</span>Agendar cita</div>
+    <div class="body">
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="label">Paso 2 de 3 · Fecha y hora</div>
+      <div class="days">
+        <div class="day">Mié<b>25</b></div><div class="day sel">Jue<b>26</b></div><div class="day">Vie<b>27</b></div><div class="day">Lun<b>30</b></div>
+      </div>
+      <div class="label" style="margin-top:4px">Horas disponibles</div>
+      <div class="slots">
+        <div class="slot off">09:00</div><div class="slot">09:20</div><div class="slot">09:40</div>
+        <div class="slot sel">10:00</div><div class="slot off">10:20</div><div class="slot">10:40</div>
+        <div class="slot">11:00</div><div class="slot">11:20</div><div class="slot">11:40</div>
+      </div>
+      <div class="muted">Dra. Ana Rojas · atención de 20 min</div>
+      <button class="btn" data-go="s5" style="margin-top:auto">Continuar</button>
+    </div>
+  </div>
+  <figcaption><b>4.</b> Elegir fecha y hora</figcaption>
+</figure>
+
+<!-- 5. CONFIRMACIÓN -->
+<figure class="phone" id="s5" data-title="Confirmar cita">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="appbar"><span class="back" data-go="s4">‹</span>Confirmar cita</div>
+    <div class="body">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="center"><div style="font-size:15px;font-weight:700">¡Cita agendada!</div>
+        <div class="muted">Te enviaremos un recordatorio antes de la atención.</div></div>
+      <div class="card">
+        <div class="row"><span class="muted grow">Profesional</span><b style="font-size:12px">Dra. Ana Rojas</b></div>
+        <div class="row" style="margin-top:6px"><span class="muted grow">Especialidad</span><b style="font-size:12px">Medicina general</b></div>
+        <div class="row" style="margin-top:6px"><span class="muted grow">Fecha</span><b style="font-size:12px">Jue 26 nov. 2026</b></div>
+        <div class="row" style="margin-top:6px"><span class="muted grow">Hora</span><b style="font-size:12px">10:00 h</b></div>
+        <div class="row" style="margin-top:6px"><span class="muted grow">Estado</span><span class="chip warn">Pendiente</span></div>
+      </div>
+      <button class="btn" data-go="s6" style="margin-top:auto">Ver mis citas</button>
+    </div>
+  </div>
+  <figcaption><b>5.</b> Confirmación de la reserva</figcaption>
+</figure>
+
+<!-- 6. MIS CITAS -->
+<figure class="phone" id="s6" data-title="Mis citas">
+  <div class="device">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="appbar">Mis citas</div>
+    <div class="body">
+      <div class="tabs"><div class="on">Próximas</div><div>Historial</div></div>
+      <div class="card" style="margin-top:12px"><div class="row"><div class="grow"><h3>Dra. Ana Rojas</h3>
+        <div class="muted">Jue 26 nov. · 10:00 h · Medicina general</div></div><span class="chip warn">Pendiente</span></div></div>
+      <div class="card"><div class="row"><div class="grow"><h3>Dra. Carla Soto</h3>
+        <div class="muted">Mar 8 dic. · 16:30 h · Pediatría</div></div><span class="chip ok">Confirmada</span></div></div>
+      <div class="card"><div class="row"><div class="grow"><h3>Dr. Pablo Núñez</h3>
+        <div class="muted">Lun 14 dic. · 09:15 h · Kinesiología</div></div><span class="chip bad">Cancelada</span></div>
+        <div class="muted" style="margin-top:6px">Cancelada por el centro. Puedes agendar otra hora.</div></div>
+    </div>
+    <div class="nav">
+      <a data-go="s2"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Inicio</a>
+      <a class="on" data-go="s6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Mis citas</a>
+      <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</a>
+    </div>
+  </div>
+  <figcaption><b>6.</b> Mis citas y su estado</figcaption>
+</figure>
+
+</div>
+
+<div class="controls" id="controls"></div>
+
+<script>
+  var phones = Array.prototype.slice.call(document.querySelectorAll('figure.phone'));
+  if (/[?&]todas/.test(location.search)) { document.body.classList.add('all'); }
+  if (/[?&]cuadricula/.test(location.search)) { document.body.classList.add('grid'); }
+  function show(id) {
+    phones.forEach(function (p) { p.classList.toggle('active', p.id === id); });
+    document.querySelectorAll('#controls button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === id); });
+  }
+  var controls = document.getElementById('controls');
+  phones.forEach(function (p, i) {
+    var b = document.createElement('button'); b.textContent = (i + 1) + '. ' + p.dataset.title; b.dataset.go = p.id;
+    b.onclick = function () { show(p.id); }; controls.appendChild(b);
+  });
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    if (el.closest('#controls')) return;
+    el.addEventListener('click', function (e) { e.stopPropagation(); show(el.dataset.go); });
+  });
+  show('s1');
+  if (document.body.classList.contains('all') || document.body.classList.contains('grid')) { phones.forEach(function (p) { p.classList.add('active'); }); }
+</script>
+</body>
+</html>

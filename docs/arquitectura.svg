@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00796b"/></marker>
+  </defs>
+  <rect width="1000" height="430" fill="#ffffff"/>
+  <!-- zonas -->
+  <rect x="10" y="30" width="240" height="340" rx="12" fill="#f5f8f8" stroke="#b8cfcc"/>
+  <text x="130" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#004d40">CLIENTES</text>
+  <rect x="320" y="30" width="320" height="340" rx="12" fill="#f5f8f8" stroke="#b8cfcc"/>
+  <text x="480" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#004d40">SERVIDOR CITAFÁCIL (DJANGO)</text>
+  <rect x="710" y="30" width="280" height="395" rx="12" fill="#f5f8f8" stroke="#b8cfcc"/>
+  <text x="850" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#004d40">DATOS Y SERVICIOS</text>
+
+  <g font-size="13" fill="#1c2b2a" text-anchor="middle">
+    <!-- clientes -->
+    <rect x="30" y="55" width="200" height="75" rx="10" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="130" y="85" font-weight="700">Plataforma web</text><text x="130" y="105" fill="#5f7270">personal del centro</text>
+    <rect x="30" y="270" width="200" height="75" rx="10" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="130" y="300" font-weight="700">App móvil Android</text><text x="130" y="320" fill="#5f7270">pacientes · Kotlin · MVVM</text>
+    <!-- servidor -->
+    <rect x="340" y="55" width="280" height="75" rx="10" fill="#fff" stroke="#00796b"/>
+    <text x="480" y="85" font-weight="700">Vistas y plantillas</text><text x="480" y="105" fill="#5f7270">HTML · sesión + CSRF</text>
+    <rect x="340" y="160" width="280" height="100" rx="10" fill="#00796b"/>
+    <text x="480" y="193" font-weight="700" fill="#fff">Reglas de negocio</text>
+    <text x="480" y="214" fill="#d7efec">modelos y validaciones</text>
+    <text x="480" y="234" fill="#d7efec">una sola lógica para web y móvil</text>
+    <rect x="340" y="270" width="280" height="75" rx="10" fill="#fff" stroke="#00796b"/>
+    <text x="480" y="300" font-weight="700">API REST (JSON)</text><text x="480" y="320" fill="#5f7270">/api/… · HTTPS + token</text>
+    <!-- datos -->
+    <rect x="735" y="55" width="230" height="75" rx="10" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="850" y="85" font-weight="700">Base de datos</text><text x="850" y="105" fill="#5f7270">SQLite → PostgreSQL</text>
+    <rect x="735" y="160" width="230" height="75" rx="10" fill="#fff" stroke="#00796b"/>
+    <text x="850" y="190" font-weight="700">Servicio de notificaciones</text><text x="850" y="210" fill="#5f7270">cita creada, cambiada o cancelada</text>
+    <rect x="735" y="330" width="230" height="75" rx="10" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="850" y="360" font-weight="700">Firebase Cloud Messaging</text><text x="850" y="380" fill="#5f7270">notificación push</text>
+  </g>
+
+  <g stroke="#00796b" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="230" y1="92" x2="338" y2="92"/>
+    <line x1="480" y1="130" x2="480" y2="158"/>
+    <line x1="230" y1="307" x2="338" y2="307"/>
+    <line x1="480" y1="270" x2="480" y2="262" stroke-width="3"/>
+    <path d="M620 190 H690 V92 H733"/>
+    <line x1="620" y1="222" x2="733" y2="222" />
+    <line x1="850" y1="235" x2="850" y2="328"/>
+    <path d="M735 388 H130 V347" stroke-dasharray="6 5"/>
+  </g>
+  <g font-size="11" fill="#5f7270" text-anchor="middle">
+    <text x="862" y="288" text-anchor="start">envía el mensaje</text>
+    <text x="430" y="408">el paciente recibe el aviso en su celular</text>
+  </g>
+</svg>

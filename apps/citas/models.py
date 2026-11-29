@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -54,6 +55,10 @@ class Cita(Trazable):
         (CANCELADA, "Cancelada"),
     ]
 
+    # Usuario de la app móvil que reservó la cita (vacío si la registró el personal desde la web)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="citas", verbose_name="Usuario")
     paciente = models.CharField(max_length=150, verbose_name="Paciente")
     telefono = models.CharField(max_length=20, blank=True, verbose_name="Teléfono")
     profesional = models.ForeignKey(
