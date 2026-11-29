@@ -1,0 +1,54 @@
+{% extends 'citas/fragments/base.html' %}
+{% block main-content %}
+    <div class="row">
+        <div class="col s12">
+            <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'citas:cita-crear' %}">
+                <i class="material-icons left">add</i>Agendar cita</a>
+        </div>
+    </div>
+    <div class="row">
+        <form method="get" class="col s12">
+            <div class="row" style="display:flex; flex-wrap:wrap; align-items:flex-end;">
+                <div class="input-field col s12 m6">
+                    <label class="active" for="q">Buscar por paciente</label>
+                    <input id="q" type="text" name="q" value="{{ q }}">
+                </div>
+                <div class="input-field col s12 m4">
+                    <label class="active" for="estado">Estado</label>
+                    <select id="estado" name="estado" class="browser-default">
+                        <option value="">Todos</option>
+                        {% for valor, texto in estados %}
+                            <option value="{{ valor }}" {% if valor == estado %}selected{% endif %}>{{ texto }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="input-field col s12 m2"><button class="btn teal darken-1" type="submit">Filtrar</button></div>
+            </div>
+        </form>
+    </div>
+    {% if not citas %}
+        <div class="card-panel orange lighten-3">No hay citas para mostrar.</div>
+    {% else %}
+        <table class="striped centered responsive-table">
+            <thead>
+            <tr><th>Paciente</th><th>Profesional</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Opciones</th></tr>
+            </thead>
+            <tbody>
+            {% for cita in citas %}
+                <tr>
+                    <td>{{ cita.paciente }}</td>
+                    <td>{{ cita.profesional }}<br><small class="grey-text">{{ cita.profesional.especialidad }}</small></td>
+                    <td>{{ cita.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ cita.hora|time:"H:i" }}</td>
+                    <td>{{ cita.get_estado_display }}</td>
+                    <td>
+                        <a class="btn-floating btn-small teal" href="{{ cita.get_detail_url }}"><i class="material-icons">visibility</i></a>
+                        <a class="btn-floating btn-small blue" href="{{ cita.get_edit_url }}"><i class="material-icons">edit</i></a>
+                        <a class="btn-floating btn-small red" href="{{ cita.get_delete_url }}"><i class="material-icons">delete</i></a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

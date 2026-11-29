@@ -1,0 +1,20 @@
+{% extends 'citas/fragments/base.html' %}
+{% block main-content %}
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            <div class="card">
+                <div class="card-content">
+                    <span class="card-title">{{ titulo }}</span>
+                    <p>¿Seguro que deseas eliminar <b>{{ objeto }}</b>? Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="card-action">
+                    <form method="post">
+                        {% csrf_token %}
+                        <button class="btn red darken-1" type="submit">Sí, eliminar</button>
+                        <a class="btn-flat" href="{% url volver %}">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

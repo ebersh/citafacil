@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>CitaFácil</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/css/materialize.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .errorlist { color: #F44336 !important; list-style: none; padding: 0; }
+        label.active { position: static; display: block; }
+        /* Materialize 0.100.2 oculta ".input-field > select"; se muestra el select nativo en los formularios */
+        .input-field > select.browser-default {
+            position: static; width: 100%; height: 3rem; opacity: 1; pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+<nav class="teal darken-1" role="navigation">
+    <div class="nav-wrapper container">
+        <a id="logo-container" href="{% url 'citas:inicio' %}" class="brand-logo">CitaFácil</a>
+        {% if request.user.is_authenticated %}
+            <ul class="right hide-on-med-and-down">
+                <li><a href="{% url 'citas:inicio' %}">Citas</a></li>
+                <li><a href="{% url 'citas:profesionales' %}">Profesionales</a></li>
+                <li><a href="{% url 'citas:especialidades' %}">Especialidades</a></li>
+                <li><a href="{% url 'citas:log-out' %}">Salir</a></li>
+            </ul>
+            <ul id="nav-mobile" class="side-nav">
+                <li><a href="{% url 'citas:inicio' %}">Citas</a></li>
+                <li><a href="{% url 'citas:profesionales' %}">Profesionales</a></li>
+                <li><a href="{% url 'citas:especialidades' %}">Especialidades</a></li>
+                <li><a href="{% url 'citas:log-out' %}">Salir</a></li>
+            </ul>
+            <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="material-icons">menu</i></a>
+        {% endif %}
+    </div>
+</nav>
+<div class="container">
+    <div class="section">
+        {% for message in messages %}
+            <div class="card-panel {% if message.tags == 'error' %}red lighten-4{% else %}green lighten-4{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+        {% block main-content %}{% endblock %}
+    </div>
+    <br><br>
+</div>
+<script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/js/materialize.min.js"></script>
+<script>
+    $(document).ready(function () { $(".button-collapse").sideNav(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% load widget_tweaks %}
+{# Formulario reutilizable: sirve para el login y para todos los formularios de datos #}
+<form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="card-panel red lighten-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="row">
+            <div class="input-field col s12">
+                {% if field.errors %}{{ field.errors }}{% endif %}
+                {% if field|widget_type == 'checkboxinput' %}
+                    <p><label>{% render_field field %}<span>{{ field.label }}</span></label></p>
+                {% else %}
+                    <label class="active" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% render_field field class+="validate" %}
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    <div class="row">
+        <button class="btn waves-effect waves-light right teal darken-1" type="submit">
+            {{ boton|default:"Guardar" }}<i class="material-icons right">send</i>
+        </button>
+        {% if volver %}<a class="btn-flat right" href="{% url volver %}">Cancelar</a>{% endif %}
+    </div>
+</form>

@@ -1,0 +1,25 @@
+{% extends 'citas/fragments/base.html' %}
+{% block main-content %}
+    <div class="row"><div class="col s12">
+        <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'citas:especialidad-crear' %}">
+            <i class="material-icons left">add</i>Nueva especialidad</a>
+    </div></div>
+    {% if not especialidades %}
+        <div class="card-panel orange lighten-3">No hay especialidades registradas.</div>
+    {% else %}
+        <table class="striped centered responsive-table">
+            <thead><tr><th>Nombre</th><th>Duración (min)</th><th>Opciones</th></tr></thead>
+            <tbody>
+            {% for e in especialidades %}
+                <tr>
+                    <td>{{ e.nombre }}</td><td>{{ e.duracion_minutos }}</td>
+                    <td>
+                        <a class="btn-floating btn-small blue" href="{% url 'citas:especialidad-editar' e.pk %}"><i class="material-icons">edit</i></a>
+                        <a class="btn-floating btn-small red" href="{% url 'citas:especialidad-eliminar' e.pk %}"><i class="material-icons">delete</i></a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

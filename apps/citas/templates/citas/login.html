@@ -1,0 +1,12 @@
+{% extends 'citas/fragments/base.html' %}
+{% block main-content %}
+    <div class="center-align"><h4>Gestión de citas</h4><p class="grey-text">Ingresa con tu usuario</p></div>
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            {% if message %}
+                <div class="card-panel red darken-1"><span class="white-text">{{ message }}</span></div>
+            {% endif %}
+            {% include 'citas/fragments/forms.html' %}
+        </div>
+    </div>
+{% endblock %}

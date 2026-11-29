@@ -1,0 +1,26 @@
+{% extends 'citas/fragments/base.html' %}
+{% block main-content %}
+    <div class="row"><div class="col s12">
+        <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'citas:profesional-crear' %}">
+            <i class="material-icons left">add</i>Nuevo profesional</a>
+    </div></div>
+    {% if not profesionales %}
+        <div class="card-panel orange lighten-3">No hay profesionales registrados.</div>
+    {% else %}
+        <table class="striped centered responsive-table">
+            <thead><tr><th>Nombre</th><th>Especialidad</th><th>Disponible</th><th>Opciones</th></tr></thead>
+            <tbody>
+            {% for p in profesionales %}
+                <tr>
+                    <td>{{ p.nombre }}</td><td>{{ p.especialidad }}</td>
+                    <td>{% if p.activo %}Sí{% else %}No{% endif %}</td>
+                    <td>
+                        <a class="btn-floating btn-small blue" href="{% url 'citas:profesional-editar' p.pk %}"><i class="material-icons">edit</i></a>
+                        <a class="btn-floating btn-small red" href="{% url 'citas:profesional-eliminar' p.pk %}"><i class="material-icons">delete</i></a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
